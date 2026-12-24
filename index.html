@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#102d29" />
+  <title>Amigo Invisible Familiar · Navidad 2026</title>
+  <style>
+    :root{--ink:#173a33;--muted:#65756e;--cream:#fffaf0;--paper:#fffdf8;--line:#e9e2d5;--gold:#c69a4b;--green:#23634f;--red:#a9433b}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 8%,#f3e8ce 0,transparent 30%),linear-gradient(145deg,#eaf1e8,#fbf6ea 58%,#efe3cd);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);display:grid;place-items:center;padding:24px}
+    .wrap{width:min(100%,470px)} .card{background:rgba(255,253,248,.96);border:1px solid rgba(198,154,75,.35);border-radius:26px;padding:30px;box-shadow:0 22px 70px #173a3318;text-align:center}
+    .ornament{font-size:38px;margin-bottom:8px}.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:800}.title{font-family:Georgia,serif;font-size:34px;line-height:1.1;margin:10px 0 8px}.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 26px}
+    label{display:block;text-align:left;font-size:12px;font-weight:750;margin:15px 0 7px;color:#40584e} select,input{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px 13px;background:white;color:var(--ink);font:inherit;outline:none} select:focus,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c69a4b22} input{text-align:center;letter-spacing:.35em;font-size:20px} input::placeholder{letter-spacing:.12em;font-size:14px}
+    button{width:100%;margin-top:20px;border:0;border-radius:13px;padding:15px;background:var(--green);color:white;font-size:14px;font-weight:800;letter-spacing:.04em;cursor:pointer;box-shadow:0 7px 18px #23634f2c}button:disabled{opacity:.6;cursor:wait}
+    .notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:18px}.status{min-height:20px;font-size:13px;margin-top:15px;color:var(--red)}.result{display:none;margin-top:22px;padding:22px 15px;border:1px dashed var(--gold);border-radius:17px;background:#fbf4e5}.result .small{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:800}.result .name{font-family:Georgia,serif;font-size:30px;margin-top:8px;color:var(--green);font-weight:700}.foot{font-size:11px;color:#829087;margin-top:20px}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="ornament">🎄🎁</div>
+      <div class="eyebrow">Navidad 2026</div>
+      <h1 class="title">Amigo Invisible<br>Familiar</h1>
+      <p class="sub">La sorpresa está a un paso.<br>Ingresá tu nombre y tu PIN personal para descubrir a quién le regalás.</p>
+      <form id="form">
+        <label for="participant">¿Quién sos?</label>
+        <select id="participant" required>
+          <option value="" selected disabled>Seleccioná tu nombre</option>
+          <option>INES</option><option>GASTON</option><option>SANTI</option><option>NICO</option><option>CONSU</option><option>DANI</option><option>CRUZ</option>
+        </select>
+        <label for="pin">Tu PIN de 4 dígitos</label>
+        <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" autocomplete="one-time-code" required />
+        <button id="submit" type="submit">🎁 DESCUBRIR MI AMIGO INVISIBLE</button>
+      </form>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="result" id="result">
+        <div class="small">TU AMIGO INVISIBLE ES</div>
+        <div class="name" id="recipient"></div>
+        <div class="notice">¡Shhh! Es un secreto. No compartas esta pantalla. 🤫</div>
+      </div>
+      <p class="notice">Cada participante debe ingresar con su propio nombre y PIN. No compartas tu PIN con nadie.</p>
+      <div class="foot">Un regalo, una sorpresa y mucho cariño 🩵</div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Reemplazá el valor de SUPABASE_PUBLISHABLE_KEY por la publishable key de tu proyecto.
+    const SUPABASE_URL = 'https://nulrhgufcemdtlhqfmx.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'PEGAR_AQUI_TU_SB_PUBLISHABLE_KEY';
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const form = document.getElementById('form');
+    const button = document.getElementById('submit');
+    const status = document.getElementById('status');
+    const result = document.getElementById('result');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      status.textContent = '';
+      result.style.display = 'none';
+      const name = document.getElementById('participant').value;
+      const pin = document.getElementById('pin').value;
+      if (SUPABASE_PUBLISHABLE_KEY.startsWith('PEGAR_')) {
+        status.textContent = 'La aplicación todavía necesita configurar su clave de conexión.';
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'VERIFICANDO…';
+      try {
+        const { data, error } = await client.rpc('reveal_my_friend', { p_name: name, p_pin: pin });
+        if (error) throw error;
+        if (!data) {
+          status.textContent = 'No se pudo validar el acceso. Revisá tu nombre y PIN o consultá a quien organiza el sorteo.';
+        } else {
+          document.getElementById('recipient').textContent = data;
+          result.style.display = 'block';
+          form.querySelector('button').textContent = '¡SORTEO DESCUBIERTO!';
+          document.getElementById('pin').value = '';
+        }
+      } catch (err) {
+        status.textContent = 'No pudimos conectar con el sorteo. Probá nuevamente en unos minutos.';
+      } finally {
+        button.disabled = false;
+        if (result.style.display !== 'block') button.textContent = '🎁 DESCUBRIR MI AMIGO INVISIBLE';
+      }
+    });
+  </script>
+</body>
+</html>
